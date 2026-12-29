@@ -321,7 +321,7 @@ export const DICT = {
   "كم": "km",
   "أسعار الفئات": "Category rates",
   "إجمالي الحجوزات": "Total bookings",
-  "حجز": "booking",
+  "حجز": "bookings",
   "حجوزات": "bookings",
   "مكتمل": "Completed",
   "فلترة الحجوزات": "Filter bookings",
@@ -650,7 +650,9 @@ export const DICT = {
   "تفاصيل الحجز": "Booking details",
   "آخر حجوزاتك": "Your recent bookings",
   "تمديد الحجز يومين": "Extend by two days",
-  "متوسط العداد": "Average odometer"
+  "متوسط العداد": "Average odometer",
+  "دورك اليوم": "Your queue today",
+  "توقيع العميل": "Client signature"
   },
 };
 

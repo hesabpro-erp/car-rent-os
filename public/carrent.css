@@ -171,3 +171,7 @@ html[dir="ltr"] .side-nav a { flex-direction: row; }
 @media (max-width: 720px) {
   .chart .cap { display: block !important; font-size: 9px; }
 }
+
+.m-pill { white-space: nowrap; }
+.m-row .m-pill { flex: 0 0 auto; }
+.m-kpi span { white-space: nowrap; }
