@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 cd "$(dirname "$0")/.."
-B=http://localhost:3000
+B=${BASE:-http://localhost:3000}
 fail=0
 chk(){ code=$(curl -s -o /dev/null -w '%{http_code}' -b "$2" "$B$3"); if [ "$code" = "$1" ]; then echo "ok   $4 -> $code"; else echo "FAIL $4 -> $code (want $1)"; fail=1; fi; }
 A=/tmp/cr-a.txt; G=/tmp/cr-g.txt; C=/tmp/cr-c.txt

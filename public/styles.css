@@ -2538,3 +2538,48 @@ body { color: var(--ink-900); background: var(--bg); }
 .btn:hover { background: #b8620a; border-color: #b8620a; }
 .btn-outline { background: #fff; color: #b8620a; border-color: #e0a86a; }
 .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+
+/* ================= Car Rent OS final palette lock ================= */
+:root {
+  --g900: #10131c;
+  --g800: #171c2b;
+  --g700: #1d2433;
+  --g600: #232b3f;
+  --g500: #2c3550;
+  --g100: #e6e8ee;
+  --g50: #f4f5f7;
+  --o700: #b8620a;
+  --o600: #e07a05;
+  --o500: #f08a12;
+  --o100: #fdf1e0;
+  --o50: #fef7ec;
+  --ink-900: #10131c;
+  --ink-700: #2a3040;
+  --ink-500: #5c6478;
+  --navy: #171c2b;
+  --green: #e07a05;
+  --green-dark: #b8620a;
+  --green-soft: #fdf1e0;
+  --teal: #e07a05;
+  --teal-dark: #b8620a;
+  --blue: #e07a05;
+}
+.nav .brand, .brand { color: #171c2b; }
+.nav-links a:hover { color: #b8620a; }
+.hero {
+  background-image:
+    linear-gradient(285deg, rgba(23, 28, 43, 0.97) 0%, rgba(35, 43, 63, 0.94) 45%, rgba(224, 122, 5, 0.92) 100%),
+    url('/img/handover-1.jpg');
+  background-size: cover, cover;
+  background-position: center, center 55%;
+}
+.aq-bars span { background: #1d2433; }
+.aq-bars span.alt { background: #e07a05; }
+.section-head h2, .strip-head h2 { color: #171c2b; }
+.chip { background: #fdf1e0; color: #b45309; }
+.chip.amber { background: #fdf1e0; color: #b45309; }
+.progress i { background: #e07a05; }
+.plan-featured .btn, .plans .plan .btn { background: #e07a05; border-color: #e07a05; color: #fff; }
+.auth-side .brand, .auth-side .brand-teal { color: #fff; }
+.auth-side .lang-pill { background: rgba(255,255,255,.14); color: #fff; }
+.auth-side .side-stats b { color: #fff; }
