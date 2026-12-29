@@ -27,7 +27,7 @@ function chart(series, { height = 300 } = {}) {
   </div>`;
 }
 
-export function dashboardPage({ user, kpis, series, featured, returns, flash }) {
+export function dashboardPage({ user, kpis, series, featured, returns, flash, error = '' }) {
   const content = `
   <div class="kpi-grid">
     ${kpi('سيارات', num(kpis.cars), `${num(kpis.available)} متاحة للتسليم`)}
@@ -67,10 +67,10 @@ export function dashboardPage({ user, kpis, series, featured, returns, flash }) 
       </table>
     </div>
   </div>`;
-  return adminShell({ user, title: 'لوحة التحكم', active: '/app', content, flash });
+  return adminShell({ user, title: 'لوحة التحكم', active: '/app', content, flash, error });
 }
 
-export function fleetPage({ user, rows, stats, opts, filters, flash }) {
+export function fleetPage({ user, rows, stats, opts, filters, flash, error = '' }) {
   const content = `
   <div class="kpi-grid four">
     ${kpi('إجمالي السيارات', num(stats.total), `${num(stats.available)} متاحة`)}
@@ -124,7 +124,7 @@ export function fleetPage({ user, rows, stats, opts, filters, flash }) {
       </table>
     </div>
   </div>`;
-  return adminShell({ user, title: 'الأسطول', active: '/app/fleet', content, flash });
+  return adminShell({ user, title: 'الأسطول', active: '/app/fleet', content, flash, error });
 }
 
 export function availabilityPage({ user, data }) {
@@ -153,7 +153,7 @@ export function availabilityPage({ user, data }) {
   return adminShell({ user, title: 'التوفر', active: '/app/availability', content });
 }
 
-export function bookingsPage({ user, rows, stats, opts, filters, flash }) {
+export function bookingsPage({ user, rows, stats, opts, filters, flash, error = '' }) {
   const content = `
   <div class="kpi-grid four">
     ${kpi('إجمالي الحجوزات', num(stats.total), `${num(stats.done)} مكتمل`)}
@@ -191,7 +191,7 @@ export function bookingsPage({ user, rows, stats, opts, filters, flash }) {
       </table>
     </div>
   </div>`;
-  return adminShell({ user, title: 'الحجوزات', active: '/app/bookings', content, flash });
+  return adminShell({ user, title: 'الحجوزات', active: '/app/bookings', content, flash, error });
 }
 
 export function customersPage({ user, rows, stats, opts, filters }) {

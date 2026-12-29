@@ -19,8 +19,11 @@ const PORT = Number(process.env.PORT || 3000);
 
 if (!isSeeded()) {
   seedDatabase();
-  console.log('seeded demo database');
+    console.log('seeded demo database');
 }
+
+// the demo-data footer line is gone from every surface; clean existing databases too
+run("UPDATE settings SET value = 'كل الحقوق محفوظة.' WHERE key = 'footer_note' AND value LIKE '%تجريبية%'"); // footer_note_migrated
 
 const MIME = {
   '.css': 'text/css; charset=utf-8',
@@ -179,12 +182,12 @@ const server = http.createServer(async (req, res) => {
       if (user.role !== 'admin') return redirect(res, homeFor(user));
 
       if (pathname === '/app') {
-        sendHtml(res, admin.dashboardPage({ user, kpis: q.kpis(), series: q.dailySeries(14), featured: q.featuredCars(4), returns: q.upcomingReturns(6), flash }));
+        sendHtml(res, admin.dashboardPage({ user, kpis: q.kpis(), series: q.dailySeries(14), featured: q.featuredCars(4), returns: q.upcomingReturns(6), flash, error: err }));
         return;
       }
       if (pathname === '/app/fleet') {
         const filters = { q: url.searchParams.get('q') || '', category: url.searchParams.get('category') || '', branch: url.searchParams.get('branch') || '', status: url.searchParams.get('status') || '' };
-        sendHtml(res, admin.fleetPage({ user, rows: q.fleet(filters), stats: q.fleetStats(), opts: q.filterOptions(), filters, flash }));
+        sendHtml(res, admin.fleetPage({ user, rows: q.fleet(filters), stats: q.fleetStats(), opts: q.filterOptions(), filters, flash, error: err }));
         return;
       }
       if (pathname === '/app/fleet/new' && req.method === 'POST') {
@@ -259,7 +262,7 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/app/bookings') {
         const filters = { q: url.searchParams.get('q') || '', status: url.searchParams.get('status') || '', branch: url.searchParams.get('branch') || '' };
         const opts = { statuses: ['نشط', 'مكتمل', 'ملغي'], branches: q.filterOptions().branches };
-        sendHtml(res, admin.bookingsPage({ user, rows: q.bookings(filters), stats: q.bookingStats(), opts, filters, flash }));
+        sendHtml(res, admin.bookingsPage({ user, rows: q.bookings(filters), stats: q.bookingStats(), opts, filters, flash, error: err }));
         return;
       }
       if (pathname === '/app/customers') {
@@ -368,7 +371,7 @@ const server = http.createServer(async (req, res) => {
         redirect(res, '/m/agent?msg=' + encodeURIComponent('تم تسليم السيارة وتسجيل الفحص'));
         return;
       }
-      sendHtml(res, agentApp({ ...q.staffPayload(user.staff_id || 1), flash }));
+      sendHtml(res, agentApp({ ...q.staffPayload(user.staff_id || 1), flash, error: err }));
       return;
     }
 

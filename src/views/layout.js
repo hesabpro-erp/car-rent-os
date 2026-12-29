@@ -151,7 +151,7 @@ export function publicFooter() {
       <ul><li>دليل الاستخدام</li><li>الأسئلة الشائعة</li><li>سياسة الإلغاء</li></ul>
     </div>
   </div>
-  <div class="note">${esc(getSetting('footer_note', 'بيانات تجريبية للعرض.'))} · © 2026 Car Rent OS</div>
+  <div class="note">${esc(getSetting('footer_note', 'كل الحقوق محفوظة.'))} · © 2026 Car Rent OS</div>
 </footer>`;
 }
 

@@ -38,7 +38,7 @@ function body() {
   setSetting('brand_name', 'Car Rent OS');
   setSetting('address', '12 شارع 9، المعادي، القاهرة');
   setSetting('support_phone', '0100 447 8890');
-  setSetting('footer_note', 'بيانات تجريبية للعرض.');
+  setSetting('footer_note', 'كل الحقوق محفوظة.');
   setSetting('open_hour', '08:00');
   setSetting('close_hour', '22:00');
 

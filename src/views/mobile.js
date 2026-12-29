@@ -19,8 +19,8 @@ function mShell({ title, sub, body, role }) {
   });
 }
 
-export function agentApp({ staff, queue, totals, flash }) {
-  const body = `
+export function agentApp({ staff, queue, totals, flash, error = '' }) {
+  const body = `${error ? `<div class="alert alert-error" style="margin:0 0 12px">${esc(error)}</div>` : ''}
   <div class="m-kpi">
     <div><b>${num(totals.all)}</b><span>حجز</span></div>
     <div><b>${num(queue.length)}</b><span>دورك اليوم</span></div>

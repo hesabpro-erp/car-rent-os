@@ -627,6 +627,7 @@ export const DICT = {
   "آخر": "last",
   "محتاج": "needs",
   "إيراد آخر 12 يوم": "Revenue, last 12 days",
+  "كل الحقوق محفوظة.": "All rights reserved.",
   "أسطولك وعقودك": "Your fleet and contracts",
   "أسطولك وعقودك في نظام واحد": "Your fleet and contracts in one system",
   "في نظام واحد": "in one system",
