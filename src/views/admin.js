@@ -21,7 +21,8 @@ function chart(series, { height = 300 } = {}) {
     ${series.map((s) => {
       const h = Math.max(6, Math.round((s.value / max) * 100));
       return `<div class="col"><div class="val">${esc(money(s.value))}</div>
-        <div class="bar ${s.alt ? 'bar-alt' : 'bar-main'}" style="height:${h}%" title="${esc(arDayMonth(s.day))} · ${esc(money(s.value))}"></div></div>`;
+        <div class="bar ${s.alt ? 'bar-alt' : 'bar-main'}" style="height:${h}%" title="${esc(arDayMonth(s.day))} · ${esc(money(s.value))}"></div>
+        <div class="cap">${esc(String(Number(String(s.day).slice(-2))))}</div></div>`;
     }).join('')}
   </div>`;
 }
@@ -35,12 +36,12 @@ export function dashboardPage({ user, kpis, series, featured, returns, flash }) 
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>الأداء خلال 14 يوم</h3><span class="muted">${esc(money(series.reduce((a, s) => a + s.value, 0)))} إجمالي</span></div>
+    <div class="card-head"><h3>الأداء خلال 14 يوم</h3><span class="muted">${esc(arDayMonth(series[0].day))} – ${esc(arDayMonth(series[series.length - 1].day))} · ${esc(money(series.reduce((a, s) => a + s.value, 0)))}</span></div>
     ${chart(series)}
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>آخر النشاط</h3><a class="muted" href="/app/fleet">كل الأسطول</a></div>
+    <div class="card-head"><h3>الفئات والأسعار</h3><a class="muted" href="/app/fleet">كل الأسطول</a></div>
     ${featured.map((f) => `<div class="activity-row">
       <div class="name"><span class="cell-icon"><img class="thumb-av" src="${esc(f.photo)}" alt="" loading="lazy" /></span>${esc(f.category)}</div>
       <div class="qty"><span dir="ltr">${num(f.day_rate)}</span> <span class="cur">${currency()}</span> / يوم</div>
@@ -79,7 +80,7 @@ export function fleetPage({ user, rows, stats, opts, filters, flash }) {
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>إضافة عربية</h3><span class="chip">بيانات حقيقية في قاعدة البيانات</span></div>
+    <div class="card-head"><h3>إضافة عربية</h3></div>
     <form class="form-grid" method="post" action="/app/fleet/new">
       <label class="field"><span>الماركة</span><input name="brand" required maxlength="30" placeholder="تويوتا" /></label>
       <label class="field"><span>الموديل</span><input name="model" required maxlength="30" placeholder="كورولا" /></label>

@@ -167,3 +167,7 @@ html[dir="ltr"] .side-nav a { flex-direction: row; }
 .hero-phone { pointer-events: none; }
 .hero-card .mini-cap { text-align: start; margin: 0 0 6px; }
 .product-card .price, .listing-card .price { white-space: nowrap !important; font-size: 13px; }
+
+@media (max-width: 720px) {
+  .chart .cap { display: block !important; font-size: 9px; }
+}

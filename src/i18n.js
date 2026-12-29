@@ -287,7 +287,7 @@ export const DICT = {
   "سيارة": "car",
   "سيارات": "Cars",
   "حجز نشط": "active booking",
-  "إيراد اليوم": "today's revenue",
+  "إيراد اليوم": "Today's revenue",
   "متابعة الأسطول": "Fleet tracking",
   "فئات الأسطول": "Fleet categories",
   "فحص مصوّر": "Photo inspection",
@@ -299,7 +299,7 @@ export const DICT = {
   "ج للأسبوع": "EGP a week",
   "ج/أسبوع": "EGP/week",
   "ج لكل كم زيادة": "EGP per extra km",
-  "كل الأسطول": "Whole fleet",
+  "كل الأسطول": "View fleet",
   "احجز السيارة": "Book the car",
   "إجمالي السيارات": "Total cars",
   "عدد السيارات": "Cars",
@@ -600,7 +600,7 @@ export const DICT = {
   "حسب": "by",
   "منير": "Mounir",
   "توقيع": "Signature",
-  "تاريخ الاستلام": "Return date",
+  "تاريخ الاستلام": "Pickup date",
   "تاريخ الإرجاع": "Return date",
   "عميلة": "Client",
   "الاستلام": "Return",
@@ -644,7 +644,13 @@ export const DICT = {
   "يومين": "two days",
   "قبل خروج العربية": "before the car leaves",
   "العربية غير موجودة": "Car not found",
-  "إضافة عربية": "Add a car"
+  "إضافة عربية": "Add a car",
+  "ابحث بالكود أو الموديل أو اللوحة": "Search by code, model or plate",
+  "الفئات والأسعار": "Categories and rates",
+  "تفاصيل الحجز": "Booking details",
+  "آخر حجوزاتك": "Your recent bookings",
+  "تمديد الحجز يومين": "Extend by two days",
+  "متوسط العداد": "Average odometer"
   },
 };
 

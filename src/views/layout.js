@@ -194,7 +194,7 @@ export function adminShell({ user, title, subtitle = '', active, content = '', f
       <h1>${esc(title)}${subtitle ? `<span class="topbar-sub">${esc(subtitle)}</span>` : ''}</h1>
       <button class="icon-btn bell-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">4</span></button>
       ${langSwitch()}
-      <span class="user-chip"><span class="avatar">${icon('user', 15)}</span>${esc(user.job_title)}</span>
+      <span class="user-chip" title="${esc(user.job_title)}"><span class="avatar">${icon('user', 15)}</span>${esc(user.name)}</span>
     </header>
     <div class="content">
       ${flash ? `<div class="alert alert-ok">${esc(flash)}</div>` : ''}

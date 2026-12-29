@@ -47,7 +47,7 @@ export function agentApp({ staff, queue, totals, flash }) {
     <label class="field"><span>عداد الكيلومتر عند التسليم</span><input name="km" inputmode="numeric" placeholder="84210" /></label>
     <button class="m-btn" type="submit">تسليم السيارة</button>
   </form>`;
-  return mShell({ title: 'تطبيق الموظف', sub: 'موظف تسليم', body, role: 'agent' });
+  return mShell({ title: 'تطبيق الموظف', sub: staff.name, body, role: 'agent' });
 }
 
 export function clientApp({ customer, booking, contract, pays, history, flash }) {
@@ -82,5 +82,5 @@ export function clientApp({ customer, booking, contract, pays, history, flash })
 
   <div class="m-list-title">آخر حجوزاتك</div>
   ${history.map((h) => `<div class="m-row"><div class="grow">${esc(h.brand)} ${esc(h.model)}<div class="muted small">${esc(h.ref)} · ${esc(arDayMonth(h.pickup_day))}</div></div><span class="m-pill">${esc(money(h.total))}</span></div>`).join('')}`;
-  return mShell({ title: 'تطبيق العميل', sub: 'العميل', body, role: 'client' });
+  return mShell({ title: 'تطبيق العميل', sub: customer.name, body, role: 'client' });
 }
