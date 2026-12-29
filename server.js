@@ -70,6 +70,32 @@ const redirect = (res, location, headers = {}) => {
   res.end();
 };
 
+function notFoundPage() {
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>الصفحة غير موجودة</title>
+<style>body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f6f8fc;color:#0f172a;display:grid;place-items:center;min-height:100vh;margin:0}
+.box{background:#fff;border:1px solid #e3e9f1;border-radius:16px;padding:28px 32px;max-width:440px;text-align:center;box-shadow:0 18px 40px rgba(15,23,42,.08)}
+h1{font-size:20px;margin:0 0 8px}p{margin:0;color:#475569;line-height:1.7;font-size:14px}
+a{display:inline-block;margin-top:18px;color:#0f766e;font-weight:600;text-decoration:none}</style></head>
+<body><div class="box"><h1>الصفحة غير موجودة</h1>
+<p>الرابط ده مش موجود أو اتنقل. ارجع للرئيسية وابدأ من هناك.</p>
+<a href="/">رجوع للرئيسية</a></div></body></html>`;
+}
+
+function errorPage() {
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>خطأ غير متوقع</title>
+<style>body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f6f8fc;color:#0f172a;display:grid;place-items:center;min-height:100vh;margin:0}
+.box{background:#fff;border:1px solid #e3e9f1;border-radius:16px;padding:28px 32px;max-width:460px;text-align:center;box-shadow:0 18px 40px rgba(15,23,42,.08)}
+h1{font-size:20px;margin:0 0 8px}p{margin:0;color:#475569;line-height:1.7;font-size:14px}
+a{display:inline-block;margin-top:18px;color:#0f766e;font-weight:600;text-decoration:none}</style></head>
+<body><div class="box"><h1>حصل خطأ غير متوقع</h1>
+<p>العملية ما تمتش. جرّب تاني، ولو المشكلة كررت كلّم الدعم.</p>
+<a href="/">رجوع للرئيسية</a></div></body></html>`;
+}
+
 const sendHtml = (res, html, status = 200) => {
   const headers = { 'Content-Type': 'text/html; charset=utf-8' };
   if (langCookieHeader) headers['Set-Cookie'] = langCookieHeader;
@@ -120,7 +146,7 @@ function landingPayload() {
   };
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(url.pathname);
   const msg = url.searchParams.get('msg') || '';
@@ -236,7 +262,7 @@ const server = http.createServer(async (req, res) => {
         }
         const booked = one('SELECT count(*) AS n FROM bookings WHERE car_id = ?', id).n;
         if (booked > 0) {
-          redirect(res, '/app/fleet?err=' + encodeURIComponent('لا يمكن حذف عربية عليها حجوزات مسجلة'));
+          redirect(res, '/app/fleet?err=' + encodeURIComponent(`عربية ${car.brand} ${car.model} عليها ${booked} حجز مسجل، وقفها بدل ما تحذفها`));
           return;
         }
         try {
@@ -349,7 +375,7 @@ const server = http.createServer(async (req, res) => {
         redirect(res, '/app/admin?msg=' + encodeURIComponent('تم حفظ الإعدادات'));
         return;
       }
-      sendHtml(res, '<p>الصفحة غير موجودة</p>', 404);
+      sendHtml(res, notFoundPage(), 404);
       return;
     }
 
@@ -412,11 +438,19 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    sendHtml(res, '<p>الصفحة غير موجودة</p>', 404);
+    sendHtml(res, notFoundPage(), 404);
   } catch (e) {
     console.error(e);
     sendHtml(res, '<p>حدث خطأ غير متوقع</p>', 500);
   }
+}
+
+const server = http.createServer((req, res) => {
+  handleRequest(req, res).catch((e) => {
+    console.error('[error]', req.method, req.url, e && e.message);
+    if (res.headersSent) { try { res.end(); } catch {} return; }
+    sendHtml(res, errorPage(), 500);
+  });
 });
 
 server.listen(PORT, () => console.log(`Car Rent OS on http://localhost:${PORT}`));
