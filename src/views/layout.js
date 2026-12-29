@@ -1,4 +1,5 @@
 import { getSetting } from '../db.js';
+import { getLang, isEn, localizeHtml, switchUrl, htmlLangAttrs } from '../i18n.js';
 
 export function esc(value) {
   return String(value ?? '')
@@ -7,8 +8,8 @@ export function esc(value) {
 }
 
 export function doc({ title, description = '', body, bodyClass = '', head = '' }) {
-  return `<!doctype html>
-<html lang="ar" dir="rtl">
+  const html = `<!doctype html>
+<html ${htmlLangAttrs()} class="lang-${getLang()}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -16,6 +17,8 @@ export function doc({ title, description = '', body, bodyClass = '', head = '' }
 <meta name="description" content="${esc(description)}" />
 <link rel="preload" href="/fonts/Tajawal-700.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/styles.css" />
+<link rel="stylesheet" href="/carrent.css" />
+<link rel="stylesheet" href="/guards.css" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 ${head}
 </head>
@@ -23,6 +26,40 @@ ${head}
 ${body}
 </body>
 </html>`;
+  return localizeHtml(html);
+}
+
+/* ------------------------------------------------------------------ brand */
+
+const BRAND = 'Car Rent OS';
+
+// One mark, one proportion: landing header, login, sidebar and phone apps.
+export function brandMark(size = 32, { tone = 'dark' } = {}) {
+  const bg = tone === 'light' ? '#ffffff' : '#171c2b';
+  const fg = tone === 'light' ? '#171c2b' : '#ffffff';
+  return `<svg class="brand-mark" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="${BRAND}">
+    <rect x="0" y="0" width="40" height="40" rx="11" fill="${bg}"/>
+    <path d="M8 24.5h24" stroke="${fg}" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M11 24.5l2.4-6.2a3 3 0 0 1 2.8-1.9h7.6a3 3 0 0 1 2.8 1.9l2.4 6.2" stroke="${fg}" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+    <circle cx="14" cy="26.5" r="2.1" fill="#f59e0b"/>
+    <circle cx="26" cy="26.5" r="2.1" fill="#f59e0b"/>
+  </svg>`;
+}
+
+export function brandLockup({ size = 30, tone = 'dark', href = '/', sub = '' } = {}) {
+  return `<a class="brand-lockup${tone === 'light' ? ' on-dark' : ''}" href="${href}">
+    ${brandMark(size, { tone })}
+    <span class="brand-text"><span class="brand-name">${BRAND}</span>${sub ? `<span class="brand-sub">${esc(sub)}</span>` : ''}</span>
+  </a>`;
+}
+
+export function langSwitch({ tone = 'dark', compact = false } = {}) {
+  const lang = getLang();
+  return `<div class="lang-switch${tone === 'light' ? ' on-dark' : ''}${compact ? ' compact' : ''}" role="group" aria-label="Language">
+    <a class="lang-opt${lang === 'en' ? ' on' : ''}" href="${esc(switchUrl('en'))}" hreflang="en" aria-current="${lang === 'en' ? 'true' : 'false'}">EN</a>
+    <span class="lang-sep" aria-hidden="true"></span>
+    <a class="lang-opt${lang === 'ar' ? ' on' : ''}" href="${esc(switchUrl('ar'))}" hreflang="ar" aria-current="${lang === 'ar' ? 'true' : 'false'}">عربي</a>
+  </div>`;
 }
 
 const ICONS = {
@@ -47,6 +84,11 @@ const ICONS = {
   gauge: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><circle cx="12" cy="18" r="1.4"/>',
   fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16"/><path d="M5 11h9"/><path d="M17 8l2 2v7a2 2 0 0 0 2-2v-5l-3-3"/>',
   camera: '<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.4"/><path d="M9 7l1.4-2h3.2L15 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/>',
 };
 
 export function icon(name, size = 22) {
@@ -54,8 +96,17 @@ export function icon(name, size = 22) {
 }
 
 export function globeIcon() {
-  return `<svg class="globe" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>`;
+  return icon('globe', 15);
 }
+
+export const I = {
+  plus: icon('plus', 18),
+  trash: icon('trash', 18),
+  check: icon('check', 18),
+  bell: icon('bell', 18),
+  user: icon('user', 18),
+  globe: icon('globe', 15),
+};
 
 export function publicNav({ active = '' } = {}) {
   const links = [
@@ -63,17 +114,17 @@ export function publicNav({ active = '' } = {}) {
     ['/#cars', 'السيارات'],
     ['/#booking', 'الحجوزات'],
     ['/#offers', 'العروض'],
-    ['/#pricing', 'الأسعار'],
+    ['/#features', 'المميزات'],
   ];
   return `<header class="nav">
   <div class="nav-inner">
-    <a class="brand" href="/">Car Rent OS</a>
+    ${brandLockup({ size: 34 })}
     <nav class="nav-links">
       ${links.map(([href, label]) => `<a href="${href}"${active === label ? ' style="color:#b45309;font-weight:700"' : ''}>${label}</a>`).join('\n      ')}
     </nav>
     <div class="nav-actions">
-      <span class="lang-pill">${globeIcon()}<span>EN | عربي</span></span>
-      <a class="btn btn-cta" href="/login">ابدأ مجانًا</a>
+      ${langSwitch()}
+      <a class="btn btn-cta" href="/login">ادخل النظام</a>
     </div>
   </div>
 </header>`;
@@ -84,12 +135,12 @@ export function publicFooter() {
   return `<footer class="footer">
   <div class="footer-inner">
     <div>
-      <div class="brand" style="margin:0 0 8px;font-size:20px">Car Rent OS</div>
+      <div style="margin-bottom:10px">${brandLockup({ size: 30, tone: 'light' })}</div>
       <p style="color:#6b7280;font-size:13.5px;max-width:300px">نظام إدارة تأجير سيارات: أسطول، حجوزات، عقود، مدفوعات، فحص، صيانة وتسعير — على الكمبيوتر والموبايل.</p>
     </div>
     <div>
       <h4>المنصة</h4>
-      <ul><li><a href="/#cars">السيارات</a></li><li><a href="/#pricing">الأسعار</a></li><li><a href="/#offers">العروض</a></li><li><a href="/login">تسجيل الدخول</a></li></ul>
+      <ul><li><a href="/#cars">السيارات</a></li><li><a href="/#offers">العروض</a></li><li><a href="/#features">المميزات</a></li><li><a href="/login">تسجيل الدخول</a></li></ul>
     </div>
     <div>
       <h4>الفروع</h4>
@@ -114,15 +165,18 @@ const NAV = [
   ['/app/payments', 'المدفوعات', 'wallet'],
   ['/app/inspections', 'الفحص', 'camera'],
   ['/app/maintenance', 'الصيانة', 'wrench'],
-  ['/app/pricing', 'التسعير', 'tag'],
   ['/app/reports', 'التقارير', 'chart'],
   ['/app/admin', 'الإدارة', 'shield'],
 ];
 
-export function adminShell({ user, title, active, content, flash = '', error = '' }) {
+export function adminShell({ user, title, subtitle = '', active, content = '', flash = '', error = '' }) {
   const shell = `<div class="shell">
-  <aside class="sidebar">
-    <div class="side-brand">Car Rent OS</div>
+  <div class="drawer-scrim" data-drawer-close hidden></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      ${brandLockup({ size: 32, tone: 'light' })}
+      <button class="drawer-x" type="button" data-drawer-close aria-label="Close menu">${icon('close', 18)}</button>
+    </div>
     <nav class="side-nav">
       ${NAV.map(([href, label, ico]) => `<a href="${href}"${href === active ? ' class="active"' : ''}><span class="ico">${icon(ico, 16)}</span><span class="lbl">${label}</span></a>`).join('\n      ')}
     </nav>
@@ -136,9 +190,10 @@ export function adminShell({ user, title, active, content, flash = '', error = '
   </aside>
   <div class="main">
     <header class="topbar">
-      <h1>${esc(title)}</h1>
-      <button class="icon-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">4</span></button>
-      <span class="lang-pill">${globeIcon()}<span>عربي | EN</span></span>
+      <button class="icon-btn drawer-btn" type="button" data-drawer-open aria-label="Menu">${icon('menu', 18)}</button>
+      <h1>${esc(title)}${subtitle ? `<span class="topbar-sub">${esc(subtitle)}</span>` : ''}</h1>
+      <button class="icon-btn bell-btn" type="button" title="التنبيهات">${icon('bell', 18)}<span class="dot">4</span></button>
+      ${langSwitch()}
       <span class="user-chip"><span class="avatar">${icon('user', 15)}</span>${esc(user.job_title)}</span>
     </header>
     <div class="content">
@@ -147,6 +202,68 @@ export function adminShell({ user, title, active, content, flash = '', error = '
       ${content}
     </div>
   </div>
-</div>`;
-  return doc({ title: `${title} · Car Rent OS`, description: title, body: shell });
+</div>
+<script>
+  (function () {
+    var side = document.getElementById('sidebar');
+    var scrim = document.querySelector('.drawer-scrim');
+    function open() { side.classList.add('open'); scrim.hidden = false; document.body.classList.add('drawer-on'); }
+    function close() { side.classList.remove('open'); scrim.hidden = true; document.body.classList.remove('drawer-on'); }
+    document.querySelectorAll('[data-drawer-open]').forEach(function (b) { b.addEventListener('click', open); });
+    document.querySelectorAll('[data-drawer-close]').forEach(function (b) { b.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+    document.querySelectorAll('table.data').forEach(function (table) {
+      var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+      table.querySelectorAll('tbody tr').forEach(function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) {
+          if (heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]);
+        });
+      });
+    });
+  })();
+</script>
+${confirmDialog()}`;
+  return doc({ title: `${title} · ${BRAND}`, description: title, body: shell, bodyClass: 'console' });
+}
+
+// One confirmation dialog for every destructive action in the console.
+export function confirmDialog() {
+  return `<dialog class="modal" id="confirm-dialog">
+  <form method="post" id="confirm-form">
+    <input type="hidden" name="id" id="confirm-id" value="" />
+    <div class="modal-head">
+      <h3>تأكيد الحذف</h3>
+      <button class="modal-x" type="button" data-confirm-close aria-label="Close">${icon('close', 18)}</button>
+    </div>
+    <p class="modal-body"><span>هل أنت متأكد من حذف</span> <b id="confirm-name">—</b>؟</p>
+    <p class="modal-body">هذا الإجراء لا يمكن التراجع عنه.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" data-confirm-close>إلغاء</button>
+      <button class="btn btn-danger" type="submit">تأكيد الحذف</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (function () {
+    var dlg = document.getElementById('confirm-dialog');
+    if (!dlg) return;
+    var form = document.getElementById('confirm-form');
+    var nameEl = document.getElementById('confirm-name');
+    document.querySelectorAll('[data-delete]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        form.setAttribute('action', btn.getAttribute('data-delete'));
+        nameEl.textContent = btn.getAttribute('data-name') || '';
+        var idEl = document.getElementById('confirm-id');
+        if (idEl) idEl.value = btn.getAttribute('data-id') || '';
+        if (dlg.showModal) dlg.showModal(); else form.submit();
+      });
+    });
+    document.querySelectorAll('[data-confirm-close]').forEach(function (b) {
+      b.addEventListener('click', function () { dlg.close(); });
+    });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  })();
+</script>`;
 }

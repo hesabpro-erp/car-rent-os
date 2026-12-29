@@ -36,7 +36,7 @@ function body() {
   db.exec('DELETE FROM payments; DELETE FROM inspections; DELETE FROM contracts; DELETE FROM bookings; DELETE FROM maintenance; DELETE FROM cars; DELETE FROM customers; DELETE FROM staff; DELETE FROM pricing; DELETE FROM users; DELETE FROM settings;');
 
   setSetting('brand_name', 'Car Rent OS');
-  setSetting('address', '١٢ شارع ٩، المعادي، القاهرة');
+  setSetting('address', '12 شارع 9، المعادي، القاهرة');
   setSetting('support_phone', '0100 447 8890');
   setSetting('footer_note', 'بيانات تجريبية للعرض.');
   setSetting('open_hour', '08:00');
@@ -82,7 +82,7 @@ function body() {
       run(`INSERT INTO cars (code, brand, model, category, year, plate, color, gearbox, seats, day_rate, branch, city, status, km, fuel, photo, note)
            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         `CR-${String(carNo).padStart(3, '0')}`, brand, model, cat, int(2019, 2026),
-        `${pick(['أ ب ج', 'س ص ق', 'م ن ه', 'ط ع ك'])} ${int(100, 999)}${pick(['', ''])}`,
+        `${pick(['ABC', 'SPQ', 'MNH', 'TOK'])} ${int(100, 999)}`,
         pick(COLORS), pick(c.gear), c.seats, c.rate, branch,
         branch.includes('المعادي') || branch.includes('نصر') ? 'القاهرة' : branch.includes('زايد') ? 'الجيزة' : branch.includes('سموحة') ? 'الإسكندرية' : branch.includes('الوليدية') ? 'أسيوط' : 'الغردقة',
         'متاحة', int(12000, 145000), pick(['بنزين', 'بنزين', 'ديزل', 'هايبرد']),

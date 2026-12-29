@@ -1,5 +1,5 @@
-import { adminShell, esc, icon } from './layout.js';
-import { money, num, arWeekday, arDayMonth } from '../format.js';
+import { adminShell, esc, icon, I } from './layout.js';
+import { money, num, currency, arWeekday, arDayMonth } from '../format.js';
 
 const GREEN = ['مدفوع', 'مكتمل', 'منجز', 'متاحة', 'نشط', 'ساري', 'تم'];
 const AMBER = ['محجوزة', 'مستحق', 'مجدول', 'جاري', 'مؤجرة', 'قيد التسليم'];
@@ -29,8 +29,8 @@ function chart(series, { height = 300 } = {}) {
 export function dashboardPage({ user, kpis, series, featured, returns, flash }) {
   const content = `
   <div class="kpi-grid">
-    ${kpi('سيارة', num(kpis.cars), `${num(kpis.available)} متاحة للتسليم`)}
-    ${kpi('حجز نشط', num(kpis.active), 'على الطريق دلوقتي')}
+    ${kpi('سيارات', num(kpis.cars), `${num(kpis.available)} متاحة للتسليم`)}
+    ${kpi('حجوزات نشطة', num(kpis.active), 'على الطريق دلوقتي')}
     ${kpi('إيراد اليوم', money(kpis.today), 'محصّل اليوم')}
   </div>
 
@@ -43,7 +43,7 @@ export function dashboardPage({ user, kpis, series, featured, returns, flash }) 
     <div class="card-head"><h3>آخر النشاط</h3><a class="muted" href="/app/fleet">كل الأسطول</a></div>
     ${featured.map((f) => `<div class="activity-row">
       <div class="name"><span class="cell-icon"><img class="thumb-av" src="${esc(f.photo)}" alt="" loading="lazy" /></span>${esc(f.category)}</div>
-      <div class="qty">${esc(num(f.day_rate))} ج/يوم</div>
+      <div class="qty"><span dir="ltr">${num(f.day_rate)}</span> <span class="cur">${currency()}</span> / يوم</div>
       <div><a class="chip" href="/app/fleet?id=${f.id}">عرض</a></div>
     </div>`).join('')}
   </div>
@@ -52,7 +52,7 @@ export function dashboardPage({ user, kpis, series, featured, returns, flash }) 
     <div class="card-head"><h3>مرتجعات قريبة</h3><a class="muted" href="/app/bookings">الحجوزات</a></div>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>السيارة</th><th>العميل</th><th>موظف التسليم</th><th>يوم الاستلام</th><th>الفرع</th><th>الإجمالي</th></tr></thead>
+        <thead><tr><th>السيارة</th><th>العميل</th><th>موظف التسليم</th><th>يوم الإرجاع</th><th>الفرع</th><th>الإجمالي</th></tr></thead>
         <tbody>
           ${returns.map((r) => `<tr>
             <td class="cell-strong">${esc(r.brand)} ${esc(r.model)}</td>
@@ -79,6 +79,21 @@ export function fleetPage({ user, rows, stats, opts, filters, flash }) {
   </div>
 
   <div class="card">
+    <div class="card-head"><h3>إضافة عربية</h3><span class="chip">بيانات حقيقية في قاعدة البيانات</span></div>
+    <form class="form-grid" method="post" action="/app/fleet/new">
+      <label class="field"><span>الماركة</span><input name="brand" required maxlength="30" placeholder="تويوتا" /></label>
+      <label class="field"><span>الموديل</span><input name="model" required maxlength="30" placeholder="كورولا" /></label>
+      <label class="field"><span>اللوحة</span><input name="plate" required maxlength="15" dir="ltr" placeholder="ABC 1234" /></label>
+      <label class="field"><span>الفئة</span><select name="category">${opts.categories.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select></label>
+      <label class="field"><span>الفرع</span><select name="branch">${opts.branches.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></label>
+      <label class="field"><span>سعر اليوم</span><input name="day_rate" type="number" min="100" step="50" value="900" dir="ltr" /></label>
+      <label class="field"><span>سنة الصنع</span><input name="year" type="number" min="2000" max="2030" value="${new Date().getFullYear()}" dir="ltr" /></label>
+      <label class="field"><span>العداد</span><input name="km" type="number" min="0" value="0" dir="ltr" /></label>
+      <div class="field form-grid-action"><button class="btn" type="submit">${I.plus}<span>إضافة العربية</span></button></div>
+    </form>
+  </div>
+
+  <div class="card">
     <div class="card-head"><h3>فلترة الأسطول</h3><span class="muted">${esc(num(rows.length))} نتيجة</span></div>
     <form class="filter-bar" method="get" action="/app/fleet">
       <input name="q" value="${esc(filters.q)}" placeholder="ابحث بالكود أو الموديل أو اللوحة" />
@@ -89,15 +104,24 @@ export function fleetPage({ user, rows, stats, opts, filters, flash }) {
     </form>
   </div>
 
-  <div class="cards-3">
-    ${rows.map((c) => `<article class="listing-card">
-      <div class="listing-thumb"><img src="${esc(c.photo)}" alt="${esc(c.brand)} ${esc(c.model)}" loading="lazy" /><span class="tag">${esc(c.category)}</span></div>
-      <div class="listing-body">
-        <div class="listing-top"><h3>${esc(c.brand)} ${esc(c.model)}</h3>${chip(c.status)}</div>
-        <div class="muted small">${esc(c.code)} · ${esc(c.plate)} · ${num(c.year)} · ${esc(c.gearbox)}</div>
-        <div class="listing-foot"><span class="muted">${esc(c.branch)} · ${num(c.km)} كم</span><b>${num(c.day_rate)} ج/يوم</b></div>
-      </div>
-    </article>`).join('')}
+  <div class="card">
+    <div class="card-head"><h3>الأسطول</h3><span class="muted">${esc(num(rows.length))} عربية</span></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>العربية</th><th>اللوحة</th><th>الفئة</th><th>الفرع</th><th>السعر</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+          ${rows.map((c) => `<tr>
+            <td class="cell-strong">${esc(c.brand)} ${esc(c.model)}<div class="muted small">${esc(c.code)} · <span dir="ltr">${c.year}</span></div></td>
+            <td dir="ltr" class="cell-muted">${esc(c.plate)}</td>
+            <td>${esc(c.category)}</td>
+            <td class="cell-muted">${esc(c.branch)}</td>
+            <td><span class="money-cell"><span dir="ltr">${num(c.day_rate)}</span> <span class="cur">${currency()}</span> <span class="per">/ يوم</span></span></td>
+            <td>${chip(c.status)}</td>
+            <td class="cell-actions"><button class="icon-btn danger" type="button" data-delete="/app/fleet/delete" data-id="${c.id}" data-name="${esc(c.brand)} ${esc(c.model)}" title="حذف ${esc(c.brand)} ${esc(c.model)}" aria-label="حذف ${esc(c.brand)} ${esc(c.model)}">${I.trash}</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
   </div>`;
   return adminShell({ user, title: 'الأسطول', active: '/app/fleet', content, flash });
 }
@@ -329,36 +353,6 @@ export function maintenancePage({ user, rows, stats, opts, filters }) {
   return adminShell({ user, title: 'الصيانة', active: '/app/maintenance', content });
 }
 
-export function pricingPage({ user, rows }) {
-  const content = `
-  <div class="card">
-    <div class="card-head"><h3>أسعار الفئات</h3><span class="muted">السعر بيظهر على الموقع وعلى تطبيق العميل</span></div>
-    <div class="table-wrap">
-      <table class="data">
-        <thead><tr><th>الفئة</th><th>اليوم</th><th>الأسبوع</th><th>الشهر</th><th>التأمين</th><th>حد الكيلومترات</th><th>زيادة الكيلو</th><th>عدد السيارات</th></tr></thead>
-        <tbody>${rows.map((p) => `<tr>
-          <td class="cell-strong">${esc(p.category)}</td>
-          <td>${num(p.day_rate)} ج</td>
-          <td>${num(p.week_rate)} ج</td>
-          <td>${num(p.month_rate)} ج</td>
-          <td class="cell-muted">${num(p.deposit)} ج</td>
-          <td class="cell-muted">${num(p.km_limit)} كم/يوم</td>
-          <td class="cell-muted">${num(p.extra_km)} ج</td>
-          <td>${num(p.cars)}</td>
-        </tr>`).join('')}</tbody>
-      </table>
-    </div>
-  </div>
-  <div class="cards-4">
-    ${rows.map((p) => `<div class="plan">
-      <h3>${esc(p.category)}</h3>
-      <div class="plan-price">${num(p.day_rate)} <span>ج/يوم</span></div>
-      <ul><li>${num(p.week_rate)} ج/أسبوع</li><li>${num(p.month_rate)} ج/شهر</li><li>تأمين ${num(p.deposit)} ج</li></ul>
-    </div>`).join('')}
-  </div>`;
-  return adminShell({ user, title: 'التسعير', active: '/app/pricing', content });
-}
-
 export function reportsPage({ user, data }) {
   const maxRev = Math.max(...data.byCat.map((c) => c.revenue), 1);
   const content = `
@@ -393,6 +387,7 @@ export function reportsPage({ user, data }) {
 }
 
 export function adminPage({ user, accounts, settings, flash, error }) {
+  const admins = accounts.filter((a) => a.role === 'admin').length;
   const content = `
   <div class="two-col">
     <div class="card">
@@ -400,7 +395,7 @@ export function adminPage({ user, accounts, settings, flash, error }) {
       <form class="form-stack" method="post" action="/app/admin">
         <label class="field"><span>اسم النظام</span><input name="brand_name" value="${esc(settings.brand)}" /></label>
         <label class="field"><span>العنوان</span><input name="address" value="${esc(settings.address)}" /></label>
-        <label class="field"><span>تليفون الدعم</span><input name="support_phone" value="${esc(settings.phone)}" /></label>
+        <label class="field"><span>تليفون الدعم</span><input name="support_phone" dir="ltr" value="${esc(settings.phone)}" /></label>
         <div class="form-row">
           <label class="field"><span>فتح</span><input name="open_hour" value="${esc(settings.open)}" /></label>
           <label class="field"><span>قفل</span><input name="close_hour" value="${esc(settings.close)}" /></label>
@@ -409,15 +404,42 @@ export function adminPage({ user, accounts, settings, flash, error }) {
       </form>
     </div>
     <div class="card">
-      <div class="card-head"><h3>الحسابات</h3><span class="muted">${esc(num(accounts.length))} حساب</span></div>
-      <div class="table-wrap"><table class="data">
-        <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th></tr></thead>
-        <tbody>${accounts.map((a) => `<tr>
-          <td class="cell-strong"><span class="cell-icon"><img class="thumb-av" src="${esc(a.photo)}" alt="" loading="lazy" /></span>${esc(a.name)}</td>
-          <td class="cell-muted">${esc(a.email)}</td>
-          <td>${chip(a.role === 'admin' ? 'مدير' : a.role === 'agent' ? 'موظف' : 'عميل')}</td>
-        </tr>`).join('')}</tbody>
-      </table></div>
+      <div class="card-head"><h3>إضافة مستخدم</h3><span class="chip">${num(accounts.length)} حساب</span></div>
+      <form class="form-stack" method="post" action="/app/admin/users">
+        <label class="field"><span>الاسم</span><input name="name" required maxlength="60" /></label>
+        <label class="field"><span>البريد الإلكتروني</span><input name="email" type="email" dir="ltr" required /></label>
+        <label class="field"><span>كلمة المرور</span><input name="password" type="text" dir="ltr" required minlength="8" placeholder="8 أحرف على الأقل" /></label>
+        <label class="field"><span>الدور</span><select name="role"><option value="agent">موظف</option><option value="admin">مدير</option></select></label>
+        <label class="field"><span>المسمى الوظيفي</span><input name="job_title" required maxlength="40" placeholder="موظف استقبال" /></label>
+        <button class="btn" type="submit">${I.plus}<span>إضافة المستخدم</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>مستخدمو النظام</h3><span class="chip">${num(admins)} مدير</span></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>المسمى الوظيفي</th><th></th></tr></thead>
+        <tbody>
+          ${accounts.map((a) => {
+            const isSelf = a.id === user.id;
+            const isLastAdmin = a.role === 'admin' && admins <= 1;
+            const blocked = isSelf || isLastAdmin;
+            const title = isSelf ? 'لا يمكنك حذف حسابك' : isLastAdmin ? 'لا يمكن حذف آخر مدير' : `حذف ${a.name}`;
+            const roleName = a.role === 'admin' ? 'مدير' : a.role === 'agent' ? 'موظف' : 'عميل';
+            return `<tr>
+              <td class="cell-strong">${esc(a.name)}${isSelf ? ' <span class="badge-soft">أنت</span>' : ''}</td>
+              <td dir="ltr" class="cell-muted">${esc(a.email)}</td>
+              <td><span class="chip">${esc(roleName)}</span></td>
+              <td class="cell-muted">${esc(a.job_title)}</td>
+              <td class="cell-actions">${blocked
+                ? `<button class="icon-btn" type="button" disabled title="${esc(title)}" aria-label="${esc(title)}">${I.trash}</button>`
+                : `<button class="icon-btn danger" type="button" data-delete="/app/admin/users/delete" data-id="${a.id}" data-name="${esc(a.name)}" title="${esc(title)}" aria-label="${esc(title)}">${I.trash}</button>`}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
     </div>
   </div>`;
   return adminShell({ user, title: 'الإدارة', active: '/app/admin', content, flash, error });

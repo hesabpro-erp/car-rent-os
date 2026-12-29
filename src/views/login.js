@@ -1,13 +1,13 @@
-import { doc, esc, globeIcon, icon } from './layout.js';
+import { doc, esc, globeIcon, icon, brandLockup, langSwitch } from './layout.js';
 import { num, money } from '../format.js';
 
 export function loginPage({ kpis, error = '', next = '' }) {
   const body = `<div class="auth-wrap">
   <section class="auth-side has-photo">
-    <div class="side-top"><a class="brand brand-teal" href="/">Car Rent OS</a><span class="lang-pill">${globeIcon()}<span>EN | عربي</span></span></div>
+    <div class="side-top">${brandLockup({ size: 34, tone: 'light' })}${langSwitch({ tone: 'light' })}</div>
     <div class="side-mid">
       <h2>احجز عربيتك في دقيقتين</h2>
-      <p>أسطول ٨٥ عربية، عقود ومدفوعات وفحص السيارة قبل التسليم وبعد الاستلام — كله في نظام واحد.</p>
+      <p>أسطول كامل، عقود ومدفوعات وفحص السيارة قبل التسليم وبعد الاستلام، كله في نظام واحد.</p>
       <div class="side-stats">
         <div><b>${num(kpis.cars)}</b><span>سيارة</span></div>
         <div><b>${num(kpis.active)}</b><span>حجز نشط</span></div>
@@ -16,6 +16,7 @@ export function loginPage({ kpis, error = '', next = '' }) {
     </div>
   </section>
   <section class="auth-main">
+    <div class="auth-top">${langSwitch()}</div>
     <form class="auth-card" method="post" action="/login">
       <h1>تسجيل الدخول</h1>
       <p class="muted">ادخل ببيانات حسابك للوصول للوحة التحكم أو لتطبيق الموبايل.</p>

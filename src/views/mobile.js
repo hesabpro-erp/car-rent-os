@@ -1,5 +1,5 @@
-import { doc, esc, icon, globeIcon } from './layout.js';
-import { money, num, arDayMonth, arClock } from '../format.js';
+import { doc, esc, icon, brandMark, langSwitch } from './layout.js';
+import { money, num, arDayMonth, arClock, currency } from '../format.js';
 
 function mShell({ title, sub, body, role }) {
   return doc({
@@ -7,8 +7,8 @@ function mShell({ title, sub, body, role }) {
     bodyClass: 'm',
     body: `<div class="m-body">
   <header class="m-head">
-    <div class="m-title">Car Rent OS</div>
-    <div class="m-note">${esc(sub)} · ${globeIcon()} EN | عربي</div>
+    <div class="m-title">${brandMark(26, { tone: 'light' })}<span>Car Rent OS</span></div>
+    <div class="m-note">${esc(sub)} ${langSwitch({ tone: 'light', compact: true })}</div>
   </header>
   <main class="m-stack">${body}</main>
   <nav class="m-tabs">
@@ -53,7 +53,7 @@ export function agentApp({ staff, queue, totals, flash }) {
 export function clientApp({ customer, booking, contract, pays, history, flash }) {
   const body = `
   <div class="m-kpi">
-    <div><b>${esc(booking ? `${num(booking.day_rate)} ج` : '—')}</b><span>سعر اليوم</span></div>
+    <div><b>${booking ? `<span dir="ltr">${num(booking.day_rate)}</span> <span class="cur">${currency()}</span>` : '—'}</b><span>سعر اليوم</span></div>
     <div><b>${esc(booking ? booking.category : '—')}</b><span>الفئة</span></div>
     <div><b>${num(history.length)}</b><span>حجوزاتك</span></div>
   </div>
