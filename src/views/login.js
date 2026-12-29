@@ -4,7 +4,7 @@ import { num, money } from '../format.js';
 export function loginPage({ kpis, error = '', next = '' }) {
   const body = `<div class="auth-wrap">
   <section class="auth-side has-photo">
-    <div class="side-top">${brandLockup({ size: 34, tone: 'light' })}${langSwitch({ tone: 'light' })}</div>
+    <div class="side-top">${brandLockup({ size: 34, tone: 'light' })}</div>
     <div class="side-mid">
       <h2>احجز عربيتك في دقيقتين</h2>
       <p>أسطول كامل، عقود ومدفوعات وفحص السيارة قبل التسليم وبعد الاستلام، كله في نظام واحد.</p>

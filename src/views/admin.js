@@ -61,7 +61,7 @@ export function dashboardPage({ user, kpis, series, featured, returns, flash }) 
             <td class="cell-muted">${esc(r.staff_name)}</td>
             <td class="cell-muted">${esc(arWeekday(r.return_day))} ${esc(arDayMonth(r.return_day))}</td>
             <td class="cell-muted">${esc(r.return_branch)}</td>
-            <td>${esc(money(r.total))}</td>
+            <td class="money">${esc(money(r.total))}</td>
           </tr>`).join('')}
         </tbody>
       </table>
@@ -184,7 +184,7 @@ export function bookingsPage({ user, rows, stats, opts, filters, flash }) {
             <td class="cell-muted">${esc(arDayMonth(b.pickup_day))}</td>
             <td class="cell-muted">${esc(arDayMonth(b.return_day))}</td>
             <td>${num(b.days)}</td>
-            <td>${esc(money(b.total))}</td>
+            <td class="money">${esc(money(b.total))}</td>
             <td>${chip(b.status)}</td>
           </tr>`).join('')}
         </tbody>
@@ -213,12 +213,12 @@ export function customersPage({ user, rows, stats, opts, filters }) {
       <table class="data">
         <thead><tr><th>العميل</th><th>المدينة</th><th>الرخصة</th><th>الشريحة</th><th>حجوزات</th><th>إجمالي الصرف</th><th>الحالة</th></tr></thead>
         <tbody>${rows.map((c) => `<tr>
-          <td class="cell-strong"><span class="cell-icon"><img class="thumb-av" src="${esc(c.photo)}" alt="" loading="lazy" /></span>${esc(c.name)}<div class="muted small">${esc(c.phone)}</div></td>
+          <td class="cell-strong"><span class="cell-icon"><img class="thumb-av" src="${esc(c.photo)}" alt="" loading="lazy" /></span>${esc(c.name)}<div class="muted small" dir="ltr">${esc(c.phone)}</div></td>
           <td>${esc(c.city)}</td>
           <td class="cell-muted">${esc(c.license_no)}</td>
           <td>${chip(c.tier)}</td>
           <td>${num(c.bookings)}</td>
-          <td>${esc(money(c.spent))}</td>
+          <td class="money">${esc(money(c.spent))}</td>
           <td>${chip(c.status)}</td>
         </tr>`).join('')}</tbody>
       </table>
@@ -244,8 +244,8 @@ export function contractsPage({ user, rows, opts, filters }) {
           <td>${esc(c.brand)} ${esc(c.model)}<div class="muted small">${esc(c.plate)}</div></td>
           <td class="cell-muted">${esc(arDayMonth(c.start_day))}</td>
           <td class="cell-muted">${esc(arDayMonth(c.end_day))}</td>
-          <td>${esc(money(c.total))}</td>
-          <td class="cell-muted">${esc(money(c.deposit))}</td>
+          <td class="money">${esc(money(c.total))}</td>
+          <td class="money cell-muted">${esc(money(c.deposit))}</td>
           <td>${chip(c.status)}</td>
         </tr>`).join('')}</tbody>
       </table>
@@ -277,7 +277,7 @@ export function paymentsPage({ user, rows, stats, opts, filters }) {
           <td>${esc(p.customer_name)}</td>
           <td class="cell-muted">${esc(p.booking_ref || '—')}</td>
           <td>${esc(p.kind)}</td>
-          <td>${esc(money(p.amount))}</td>
+          <td class="money">${esc(money(p.amount))}</td>
           <td class="cell-muted">${esc(arDayMonth(p.day))}</td>
           <td class="cell-muted">${esc(p.method)}</td>
           <td>${chip(p.status)}</td>
@@ -345,7 +345,7 @@ export function maintenancePage({ user, rows, stats, opts, filters }) {
           <td>${esc(m.kind)}<div class="muted small">${esc(m.description)}</div></td>
           <td>${chip(m.priority)}</td>
           <td class="cell-muted">${esc(m.workshop)}</td>
-          <td>${m.cost ? esc(money(m.cost)) : '—'}</td>
+          <td class="money">${m.cost ? esc(money(m.cost)) : '—'}</td>
           <td>${chip(m.status)}</td>
         </tr>`).join('')}</tbody>
       </table>
@@ -380,7 +380,7 @@ export function reportsPage({ user, data }) {
       <thead><tr><th>السيارة</th><th>الكود</th><th>رحلات</th><th>الإيراد</th></tr></thead>
       <tbody>${data.topCars.map((c) => `<tr>
         <td class="cell-strong"><span class="cell-icon"><img class="thumb-av" src="${esc(c.photo)}" alt="" loading="lazy" /></span>${esc(c.brand)} ${esc(c.model)}</td>
-        <td class="cell-muted">${esc(c.code)}</td><td>${num(c.trips)}</td><td>${esc(money(c.revenue))}</td>
+        <td class="cell-muted">${esc(c.code)}</td><td>${num(c.trips)}</td><td class="money">${esc(money(c.revenue))}</td>
       </tr>`).join('')}</tbody>
     </table></div>
   </div>`;

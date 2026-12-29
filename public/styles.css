@@ -2590,3 +2590,5 @@ body { color: var(--ink-900); background: var(--bg); }
   .mini-kpi .v { font-size: 15px; white-space: nowrap; }
   .mini-kpi .l { font-size: 11px; }
 }
+
+td.money, th.money, .money { white-space: nowrap; }

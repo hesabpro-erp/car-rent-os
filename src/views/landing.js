@@ -19,8 +19,8 @@ export function landingPage({ kpis, series, featured }) {
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1>احجز عربيتك<br />في دقيقتين</h1>
-        <p>نظام سهل وسريع على الكمبيوتر والموبايل، بالعربي والإنجليزي.</p>
+        <h1>أسطولك وعقودك<br />في نظام واحد</h1>
+        <p>حجوزات وعقود ومدفوعات وفحص السيارة قبل التسليم وبعد الاستلام، على الكمبيوتر والموبايل.</p>
         <div class="hero-actions">
           <a class="btn btn-cta" href="/login">ادخل النظام</a>
           <a class="btn btn-ghost" href="#cars">شاهد الأسطول</a>
@@ -32,8 +32,8 @@ export function landingPage({ kpis, series, featured }) {
           <div class="mini-kpi"><div class="v">${num(kpis.active)}</div><div class="l">حجوزات نشطة</div></div>
           <div class="mini-kpi"><div class="v">${money(kpis.today)}</div><div class="l">إيراد اليوم</div></div>
         </div>
-        <div class="mini-cap">إيراد آخر 12 يوم</div>
-        ${bigChart(series.slice(-12))}
+        <div class="mini-cap">إيراد آخر 14 يوم</div>
+        ${bigChart(series.slice(-14))}
       </div>
     </div>
     <div class="hero-phone">
@@ -98,5 +98,5 @@ export function landingPage({ kpis, series, featured }) {
   </section>
 </main>
 ${publicFooter()}`;
-  return doc({ title: 'Car Rent OS · احجز عربيتك في دقيقتين', description: 'نظام إدارة تأجير سيارات بالعربي', body });
+  return doc({ title: 'Car Rent OS · أسطولك وعقودك في نظام واحد', description: 'نظام إدارة تأجير سيارات بالعربي', body });
 }
