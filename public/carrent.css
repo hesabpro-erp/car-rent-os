@@ -180,3 +180,7 @@ html[dir="ltr"] .side-nav a { flex-direction: row; }
    does not create one, overflow-x: hidden does, and the nav then scrolls away. */
 html, body { overflow-x: clip; }
 .sidebar { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+
+/* The floating hero phone hung 226px below the hero and sat on the chart panel and the
+   fourth category card at 1280. The hero already carries a KPI panel, so the mock is gone. */
+.hero-phone, .hero .phone-mock { display: none !important; }
