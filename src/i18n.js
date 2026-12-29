@@ -53,6 +53,7 @@ export function switchUrl(lang) {
 }
 
 export const DICT = {
+  "العربية": "العربية",
   ar: {},
   en: {
   "يناير": "January",

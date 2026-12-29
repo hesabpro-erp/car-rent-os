@@ -440,8 +440,8 @@ async function handleRequest(req, res) {
 
     sendHtml(res, notFoundPage(), 404);
   } catch (e) {
-    console.error(e);
-    sendHtml(res, '<p>حدث خطأ غير متوقع</p>', 500);
+    console.error('[error]', req.method, req.url, e && e.message);
+    if (!res.headersSent) sendHtml(res, errorPage(), 500);
   }
 }
 
