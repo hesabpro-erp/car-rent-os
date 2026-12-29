@@ -71,6 +71,18 @@ export function dashboardPage({ user, kpis, series, featured, returns, flash, er
   return adminShell({ user, title: 'لوحة التحكم', active: '/app', content, flash, error });
 }
 
+// A filtered list prints how many rows matched, and says so when it is only
+// showing the first page of them, so the count on screen is never the row count
+// passed off as the match count.
+function resultCount(rows, label) {
+  const total = rows.total == null ? rows.length : rows.total;
+  const base = `${num(total)} ${label}`;
+  if (rows.length >= total) return base;
+  return isEn()
+    ? `${base} · showing the first ${num(rows.length)} of ${num(total)}, narrow the filter`
+    : `${base} · بتعرض أول ${num(rows.length)} من ${num(total)}، ضيّق الفلتر`;
+}
+
 export function fleetPage({ user, rows, stats, opts, filters, flash, error = '' }) {
   const content = `
   <div class="kpi-grid four">
@@ -96,7 +108,7 @@ export function fleetPage({ user, rows, stats, opts, filters, flash, error = '' 
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>فلترة الأسطول</h3><span class="muted">${esc(num(rows.length))} نتيجة</span></div>
+    <div class="card-head"><h3>فلترة الأسطول</h3><span class="muted">${esc(resultCount(rows, 'نتيجة'))}</span></div>
     <form class="filter-bar" method="get" action="/app/fleet">
       <input name="q" value="${esc(filters.q)}" placeholder="ابحث بالكود أو الموديل أو اللوحة" />
       <select name="category"><option value="">كل الفئات</option>${opts.categories.map((k) => `<option${filters.category === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>
@@ -107,7 +119,7 @@ export function fleetPage({ user, rows, stats, opts, filters, flash, error = '' 
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>الأسطول</h3><span class="muted">${esc(num(rows.length))} عربية</span></div>
+    <div class="card-head"><h3>الأسطول</h3><span class="muted">${esc(resultCount(rows, 'عربية'))}</span></div>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>العربية</th><th>اللوحة</th><th>الفئة</th><th>الفرع</th><th>السعر</th><th>الحالة</th><th></th></tr></thead>
@@ -167,7 +179,7 @@ export function bookingsPage({ user, rows, stats, opts, filters, flash, error = 
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>فلترة الحجوزات</h3><span class="muted">${esc(num(rows.length))} نتيجة</span></div>
+    <div class="card-head"><h3>فلترة الحجوزات</h3><span class="muted">${esc(resultCount(rows, 'نتيجة'))}</span></div>
     <form class="filter-bar" method="get" action="/app/bookings">
       <input name="q" value="${esc(filters.q)}" placeholder="رقم الحجز أو اسم العميل أو السيارة" />
       <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((s) => `<option${filters.status === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -207,7 +219,7 @@ export function customersPage({ user, rows, stats, opts, filters }) {
     ${kpi('متوسط الحجوزات', num(Math.round(stats.total ? stats.repeat / stats.total * 100 : 0)) + '%', 'نسبة التكرار')}
   </div>
   <div class="card">
-    <div class="card-head"><h3>العملاء</h3><span class="muted">${esc(num(rows.length))} نتيجة</span></div>
+    <div class="card-head"><h3>العملاء</h3><span class="muted">${esc(resultCount(rows, 'نتيجة'))}</span></div>
     <form class="filter-bar" method="get" action="/app/customers">
       <input name="q" value="${esc(filters.q)}" placeholder="اسم أو تليفون أو رقم رخصة" />
       <select name="city"><option value="">كل المدن</option>${opts.cities.map((c) => `<option${filters.city === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
@@ -234,7 +246,7 @@ export function customersPage({ user, rows, stats, opts, filters }) {
 export function contractsPage({ user, rows, opts, filters }) {
   const content = `
   <div class="card">
-    <div class="card-head"><h3>العقود</h3><span class="muted">${esc(num(rows.length))} عقد</span></div>
+    <div class="card-head"><h3>العقود</h3><span class="muted">${esc(resultCount(rows, 'عقد'))}</span></div>
     <form class="filter-bar" method="get" action="/app/contracts">
       <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((s) => `<option${filters.status === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <button class="btn btn-sm" type="submit">تطبيق</button>
@@ -267,7 +279,7 @@ export function paymentsPage({ user, rows, stats, opts, filters }) {
     ${kpi('متوسط الدفعة', money(stats.avg), 'لكل عملية')}
   </div>
   <div class="card">
-    <div class="card-head"><h3>المدفوعات</h3><span class="muted">${esc(num(rows.length))} عملية</span></div>
+    <div class="card-head"><h3>المدفوعات</h3><span class="muted">${esc(resultCount(rows, 'عملية'))}</span></div>
     <form class="filter-bar" method="get" action="/app/payments">
       <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((s) => `<option${filters.status === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <select name="kind"><option value="">كل الأنواع</option>${opts.kinds.map((s) => `<option${filters.kind === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
@@ -301,7 +313,7 @@ export function inspectionsPage({ user, rows, stats, opts, filters }) {
     ${kpi('فيها أضرار', num(stats.damaged), 'مسجّلة بالصور')}
   </div>
   <div class="card">
-    <div class="card-head"><h3>سجل الفحص</h3><span class="muted">${esc(num(rows.length))} عملية</span></div>
+    <div class="card-head"><h3>سجل الفحص</h3><span class="muted">${esc(resultCount(rows, 'عملية'))}</span></div>
     <form class="filter-bar" method="get" action="/app/inspections">
       <select name="kind"><option value="">تسليم واستلام</option><option${filters.kind === 'تسليم' ? ' selected' : ''}>تسليم</option><option${filters.kind === 'استلام' ? ' selected' : ''}>استلام</option></select>
       <button class="btn btn-sm" type="submit">تطبيق</button>
@@ -335,7 +347,7 @@ export function maintenancePage({ user, rows, stats, opts, filters }) {
     ${kpi('عاجل', num(stats.urgent), 'محتاج تدخل')}
   </div>
   <div class="card">
-    <div class="card-head"><h3>أوامر الصيانة</h3><span class="muted">${esc(num(rows.length))} أمر</span></div>
+    <div class="card-head"><h3>أوامر الصيانة</h3><span class="muted">${esc(resultCount(rows, 'أمر'))}</span></div>
     <form class="filter-bar" method="get" action="/app/maintenance">
       <select name="status"><option value="">كل الحالات</option>${opts.statuses.map((s) => `<option${filters.status === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <button class="btn btn-sm" type="submit">تطبيق</button>

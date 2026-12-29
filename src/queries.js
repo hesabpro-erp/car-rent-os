@@ -1,3 +1,5 @@
+import { matchRows } from './match.js';
+import { englishText } from './i18n.js';
 import { all, one, getSetting } from './db.js';
 import { todayIso } from './format.js';
 
@@ -26,15 +28,24 @@ export function featuredCars(limit = 4) {
   ).filter(Boolean);
 }
 
+// Every list carries the number of rows its filters matched, so a page can say
+// "N of M" instead of passing the printed row count off as the match count.
+function withTotal(rows, from, where, params) {
+  rows.total = one(`SELECT count(*) AS n ${from} ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
+  return rows;
+}
+
 export function fleet(filters = {}) {
   const where = [];
   const params = [];
-  if (filters.q) { where.push("(brand || ' ' || model LIKE ? OR code LIKE ? OR plate LIKE ?)"); params.push(`%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`); }
   if (filters.category) { where.push('category = ?'); params.push(filters.category); }
   if (filters.branch) { where.push('branch = ?'); params.push(filters.branch); }
   if (filters.status) { where.push('status = ?'); params.push(filters.status); }
-  const sql = `SELECT * FROM cars ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY status = 'متاحة' DESC, id LIMIT 200`;
-  return all(sql, ...params);
+  const sql = `SELECT * FROM cars ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY status = 'متاحة' DESC, id`;
+  const matched = matchRows(all(sql, ...params), filters.q, (v) => englishText(v));
+  const shown = matched.slice(0, 200);
+  shown.total = matched.length;
+  return shown;
 }
 
 export function fleetStats() {
@@ -66,17 +77,20 @@ export function availability() {
 export function bookings(filters = {}) {
   const where = [];
   const params = [];
-  if (filters.q) { where.push("(b.ref LIKE ? OR c.name LIKE ? OR (ca.brand || ' ' || ca.model) LIKE ?)"); params.push(`%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`); }
   if (filters.status) { where.push('b.status = ?'); params.push(filters.status); }
   if (filters.branch) { where.push('b.pickup_branch = ?'); params.push(filters.branch); }
-  return all(
+  const rows = all(
     `SELECT b.*, c.name AS customer_name, c.phone AS customer_phone, c.photo AS customer_photo,
             ca.brand, ca.model, ca.category, ca.plate, ca.photo AS car_photo, s.name AS staff_name
      FROM bookings b JOIN customers c ON c.id = b.customer_id JOIN cars ca ON ca.id = b.car_id JOIN staff s ON s.id = b.staff_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
-     ORDER BY b.pickup_day DESC, b.id DESC LIMIT 120`,
+     ORDER BY b.pickup_day DESC, b.id DESC`,
     ...params
   );
+  const matched = matchRows(rows, filters.q, (v) => englishText(v));
+  const shown = matched.slice(0, 120);
+  shown.total = matched.length;
+  return shown;
 }
 
 export function bookingStats() {
@@ -97,12 +111,15 @@ export function upcomingReturns(limit = 6) {
 export function customers(filters = {}) {
   const where = [];
   const params = [];
-  if (filters.q) { where.push('(name LIKE ? OR phone LIKE ? OR license_no LIKE ?)'); params.push(`%${filters.q}%`, `%${filters.q}%`, `%${filters.q}%`); }
   if (filters.city) { where.push('city = ?'); params.push(filters.city); }
-  return all(
+  const rows = all(
     `SELECT cu.*, (SELECT count(*) FROM bookings b WHERE b.customer_id = cu.id) AS bookings,
             (SELECT coalesce(sum(total),0) FROM bookings b WHERE b.customer_id = cu.id AND b.status <> 'ملغي') AS spent
-     FROM customers cu ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY spent DESC LIMIT 120`, ...params);
+     FROM customers cu ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY spent DESC`, ...params);
+  const matched = matchRows(rows, filters.q, (v) => englishText(v));
+  const shown = matched.slice(0, 120);
+  shown.total = matched.length;
+  return shown;
 }
 
 export function customerStats() {
@@ -118,10 +135,12 @@ export function contracts(filters = {}) {
   const where = [];
   const params = [];
   if (filters.status) { where.push('ct.status = ?'); params.push(filters.status); }
-  return all(
+  const rows = all(
     `SELECT ct.*, c.name AS customer_name, ca.brand, ca.model, ca.plate, ca.category
      FROM contracts ct JOIN customers c ON c.id = ct.customer_id JOIN cars ca ON ca.id = ct.car_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ct.start_day DESC LIMIT 100`, ...params);
+  rows.total = one(`SELECT count(*) AS n FROM contracts ct JOIN customers c ON c.id = ct.customer_id JOIN cars ca ON ca.id = ct.car_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
+  return rows;
 }
 
 export function payments(filters = {}) {
@@ -129,10 +148,12 @@ export function payments(filters = {}) {
   const params = [];
   if (filters.status) { where.push('p.status = ?'); params.push(filters.status); }
   if (filters.kind) { where.push('p.kind = ?'); params.push(filters.kind); }
-  return all(
+  const rows = all(
     `SELECT p.*, c.name AS customer_name, b.ref AS booking_ref
      FROM payments p JOIN customers c ON c.id = p.customer_id LEFT JOIN bookings b ON b.id = p.booking_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.day DESC, p.id DESC LIMIT 100`, ...params);
+  rows.total = one(`SELECT count(*) AS n FROM payments p JOIN customers c ON c.id = p.customer_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
+  return rows;
 }
 
 export function paymentStats() {
@@ -147,10 +168,12 @@ export function inspections(filters = {}) {
   const where = [];
   const params = [];
   if (filters.kind) { where.push('i.kind = ?'); params.push(filters.kind); }
-  return all(
+  const rows = all(
     `SELECT i.*, ca.brand, ca.model, ca.plate, s.name AS staff_name, b.ref AS booking_ref
      FROM inspections i JOIN cars ca ON ca.id = i.car_id JOIN staff s ON s.id = i.staff_id LEFT JOIN bookings b ON b.id = i.booking_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY i.day DESC, i.id DESC LIMIT 80`, ...params);
+  rows.total = one(`SELECT count(*) AS n FROM inspections i JOIN cars ca ON ca.id = i.car_id JOIN staff s ON s.id = i.staff_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
+  return rows;
 }
 
 export function inspectionStats() {
@@ -166,9 +189,11 @@ export function maintenance(filters = {}) {
   const where = [];
   const params = [];
   if (filters.status) { where.push('m.status = ?'); params.push(filters.status); }
-  return all(
+  const rows = all(
     `SELECT m.*, ca.brand, ca.model, ca.plate, ca.code FROM maintenance m JOIN cars ca ON ca.id = m.car_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY m.opened_at DESC LIMIT 60`, ...params);
+  rows.total = one(`SELECT count(*) AS n FROM maintenance m JOIN cars ca ON ca.id = m.car_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
+  return rows;
 }
 
 export function maintenanceStats() {
