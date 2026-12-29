@@ -2583,3 +2583,11 @@ body { color: var(--ink-900); background: var(--bg); }
 .auth-side .brand, .auth-side .brand-teal { color: #fff; }
 .auth-side .lang-pill { background: rgba(255,255,255,.14); color: #fff; }
 .auth-side .side-stats b { color: #fff; }
+
+/* small-screen KPI sizing so units stay on the same line */
+@media (max-width: 480px) {
+  .mini-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mini-kpi { padding: 10px 8px; }
+  .mini-kpi .v { font-size: 15px; white-space: nowrap; }
+  .mini-kpi .l { font-size: 11px; }
+}
