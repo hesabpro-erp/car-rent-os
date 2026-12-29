@@ -307,7 +307,7 @@ export const DICT = {
   "فلترة الأسطول": "Filter fleet",
   "كل الفئات": "All categories",
   "كل الفروع": "All branches",
-  "الفئة": "category",
+  "الفئة": "Category",
   "الشريحة": "Tier",
   "السيارة": "Car",
   "الرخصة": "Licence",
@@ -523,7 +523,7 @@ export const DICT = {
   "عربيات": "cars",
   "يوم": "day",
   "أيام": "days",
-  "عربية": "car",
+  "عربية": "cars",
   "خدش في الرفرف الأمامي": "Scratch on the front fender",
   "انبعاج بسيط في الباب الخلفي": "Small dent in the rear door",
   "كسر في المرآة الجانبية": "Broken side mirror",
@@ -617,7 +617,7 @@ export const DICT = {
   "محجوزة اليوم": "reserved today",
   "متاحة اليوم": "available today",
   "لكل عربية": "per car",
-  "العربية": "car",
+  "العربية": "Car",
   "إلى": "to",
   "كل": "every",
   "على": "on",
@@ -643,7 +643,8 @@ export const DICT = {
   "تأمين مسترد": "Refundable deposit",
   "يومين": "two days",
   "قبل خروج العربية": "before the car leaves",
-  "العربية غير موجودة": "Car not found"
+  "العربية غير موجودة": "Car not found",
+  "إضافة عربية": "Add a car"
   },
 };
 
