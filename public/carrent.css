@@ -175,3 +175,8 @@ html[dir="ltr"] .side-nav a { flex-direction: row; }
 .m-pill { white-space: nowrap; }
 .m-row .m-pill { flex: 0 0 auto; }
 .m-kpi span { white-space: nowrap; }
+
+/* Sticky sidebar needs the page itself to be the scroll container: overflow-x: clip
+   does not create one, overflow-x: hidden does, and the nav then scrolls away. */
+html, body { overflow-x: clip; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
