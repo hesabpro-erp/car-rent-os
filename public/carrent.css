@@ -72,6 +72,10 @@ dialog.modal .modal-actions { display: flex; gap: 10px; justify-content: flex-en
   .sidebar .drawer-x { display: inline-flex; align-items: center; justify-content: center; border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 10px; padding: 6px; margin-inline-start: auto; }
   .drawer-btn { display: inline-flex; }
   .topbar { position: sticky; top: 0; }
+  /* Inside the drawer the nav stays a vertical list; the horizontal scroller
+     from the stacked-nav breakpoint would run its labels off the drawer edge. */
+  .sidebar .side-nav { display: grid; grid-auto-flow: row; gap: 3px; overflow-x: visible; overflow-y: auto; padding-bottom: 0; }
+  .sidebar .side-nav a { white-space: nowrap; font-size: 14px; padding: 10px 12px; }
 }
 
 @media (min-width: 1025px) {
@@ -98,6 +102,19 @@ dialog.modal .modal-actions { display: flex; gap: 10px; justify-content: flex-en
   table.data td.cell-actions::before { content: ''; }
   .form-grid-action .btn { width: 100%; }
   .topbar h1 { font-size: 18px; }
+}
+
+/* The 14-day availability grid stays a grid on phones and scrolls sideways
+   inside its own card, instead of collapsing into 14 stacked rows per car. */
+@media (max-width: 720px) {
+  .table-wrap.avail-wrap { overflow-x: auto; }
+  table.data.avail { display: table; min-width: 760px; }
+  table.data.avail thead { display: table-header-group; }
+  table.data.avail tbody { display: table-row-group; }
+  table.data.avail tr { display: table-row; border: 0; margin: 0; padding: 0; background: transparent; }
+  table.data.avail th, table.data.avail td { display: table-cell; width: auto; padding: 7px 2px; text-align: center; }
+  table.data.avail th:first-child, table.data.avail td:first-child { text-align: start; padding-inline-end: 12px; }
+  table.data.avail th::before, table.data.avail td::before { content: none; }
 }
 
 @media (max-width: 420px) {
@@ -179,7 +196,9 @@ html[dir="ltr"] .side-nav a { flex-direction: row; }
 /* Sticky sidebar needs the page itself to be the scroll container: overflow-x: clip
    does not create one, overflow-x: hidden does, and the nav then scrolls away. */
 html, body { overflow-x: clip; }
-.sidebar { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+@media (min-width: 1025px) {
+  .sidebar { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+}
 
 /* The floating hero phone hung 226px below the hero and sat on the chart panel and the
    fourth category card at 1280. The hero already carries a KPI panel, so the mock is gone. */

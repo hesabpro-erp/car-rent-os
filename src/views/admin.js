@@ -1,5 +1,6 @@
 import { adminShell, esc, icon, I } from './layout.js';
-import { money, num, currency, arWeekday, arDayMonth } from '../format.js';
+import { money, num, currency, arWeekday, arDayMonth, months } from '../format.js';
+import { t, isEn } from '../i18n.js';
 
 const GREEN = ['مدفوع', 'مكتمل', 'منجز', 'متاحة', 'نشط', 'ساري', 'تم'];
 const AMBER = ['محجوزة', 'مستحق', 'مجدول', 'جاري', 'مؤجرة', 'قيد التسليم'];
@@ -128,16 +129,19 @@ export function fleetPage({ user, rows, stats, opts, filters, flash, error = '' 
 }
 
 export function availabilityPage({ user, data }) {
+  const dayLabel = (d) => isEn()
+    ? `${Number(String(d).slice(8, 10))} ${months()[Number(String(d).slice(5, 7)) - 1].slice(0, 3)}`
+    : arDayMonth(d);
   const content = `
   <div class="card">
     <div class="card-head"><h3>التوفر — 14 يوم قدام</h3><span class="muted">كل صف عربية، الخلايا الملوّنة محجوزة</span></div>
-    <div class="table-wrap">
+    <div class="table-wrap avail-wrap">
       <table class="data avail">
-        <thead><tr><th>السيارة</th>${data.days.map((d) => `<th class="avail-day">${esc(arDayMonth(d))}</th>`).join('')}</tr></thead>
+        <thead><tr><th>السيارة</th>${data.days.map((d) => `<th class="avail-day">${esc(dayLabel(d))}</th>`).join('')}</tr></thead>
         <tbody>
           ${data.rows.map((r) => `<tr>
             <td class="cell-strong">${esc(r.brand)} ${esc(r.model)}<div class="muted small">${esc(r.code)} · ${esc(r.branch)}</div></td>
-            ${r.days.map((v) => `<td class="avail-cell">${v ? '<span class="avail-booked" title="محجوزة"></span>' : '<span class="avail-free" title="متاحة"></span>'}</td>`).join('')}
+            ${r.days.map((v) => `<td class="avail-cell">${v ? '<span class="avail-booked" title="${t("محجوزة")}"></span>' : '<span class="avail-free" title="${t("متاحة")}"></span>'}</td>`).join('')}
           </tr>`).join('')}
         </tbody>
       </table>

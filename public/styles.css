@@ -1518,13 +1518,6 @@ table.data tbody tr:hover {
   .shell {
     display: block;
   }
-  .sidebar {
-    width: 100%;
-    height: auto;
-    position: static;
-    flex: none;
-    padding: 12px;
-  }
   .side-nav {
     grid-auto-flow: column;
     grid-auto-columns: max-content;
@@ -2446,7 +2439,6 @@ body { color: var(--ink-900); background: var(--bg); }
   .hero-copy h1 { font-size: 32px; line-height: 1.4; }
   .hero-phone, .phone-mock { display: none; }
   .shell { display: block; }
-  .sidebar { width: 100%; height: auto; position: static; flex: none; padding: 10px 12px; }
   .side-nav { display: flex; grid-auto-flow: column; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
   .side-nav a { white-space: nowrap; font-size: 12.8px; padding: 8px 11px; }
   .side-foot { display: none; }
@@ -2507,9 +2499,11 @@ body { color: var(--ink-900); background: var(--bg); }
 .side-stats span { font-size: 12.5px; color: rgba(255, 255, 255, 0.72); }
 .plan-featured { border-color: #e07a05; box-shadow: 0 12px 30px -18px rgba(224, 122, 5, 0.6); }
 .plan-featured .plan-price { color: #b8620a; }
-.avail th.avail-day { font-size: 11px; padding: 8px 4px; text-align: center; white-space: nowrap; }
-.avail td.avail-cell { padding: 6px 3px; text-align: center; }
-.avail-booked, .avail-free { display: inline-block; width: 22px; height: 14px; border-radius: 4px; }
+.avail th.avail-day { font-size: 10.5px; padding: 8px 2px; text-align: center; white-space: nowrap; }
+.avail { min-width: 820px; }
+.avail td:first-child, .avail th:first-child { white-space: nowrap; padding-inline-end: 12px; min-width: 178px; }
+.avail td.avail-cell { padding: 6px 2px; text-align: center; }
+.avail-booked, .avail-free { display: inline-block; width: 20px; height: 14px; border-radius: 4px; }
 .avail-booked { background: #e07a05; }
 .avail-free { background: #e9edf3; }
 .grow { flex: 1 1 auto; min-width: 0; }
