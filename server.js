@@ -220,7 +220,12 @@ async function handleRequest(req, res) {
       }
       if (pathname === '/app/fleet') {
         const filters = { q: url.searchParams.get('q') || '', category: url.searchParams.get('category') || '', branch: url.searchParams.get('branch') || '', status: url.searchParams.get('status') || '' };
-        sendHtml(res, admin.fleetPage({ user, rows: q.fleet(filters), stats: q.fleetStats(), opts: q.filterOptions(), filters, flash, error: err }));
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 200;
+        let fetched = q.fleet(filters, pageSize, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((fetched.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; fetched = q.fleet(filters, pageSize, (page - 1) * pageSize); }
+        sendHtml(res, admin.fleetPage({ user, rows: fetched, page, pageSize, stats: q.fleetStats(), opts: q.filterOptions(), filters, flash, error: err }));
         return;
       }
       if (pathname === '/app/fleet/new' && req.method === 'POST') {
@@ -295,34 +300,64 @@ async function handleRequest(req, res) {
       if (pathname === '/app/bookings') {
         const filters = { q: url.searchParams.get('q') || '', status: url.searchParams.get('status') || '', branch: url.searchParams.get('branch') || '' };
         const opts = { statuses: ['نشط', 'مكتمل', 'ملغي'], branches: q.filterOptions().branches };
-        sendHtml(res, admin.bookingsPage({ user, rows: q.bookings(filters), stats: q.bookingStats(), opts, filters, flash, error: err }));
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 120;
+        let fetched = q.bookings(filters, pageSize, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((fetched.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; fetched = q.bookings(filters, pageSize, (page - 1) * pageSize); }
+        sendHtml(res, admin.bookingsPage({ user, rows: fetched, page, pageSize, stats: q.bookingStats(), opts, filters, flash, error: err }));
         return;
       }
       if (pathname === '/app/customers') {
         const filters = { q: url.searchParams.get('q') || '', city: url.searchParams.get('city') || '' };
         const opts = { cities: all('SELECT DISTINCT city AS v FROM customers ORDER BY v').map((r) => r.v) };
-        sendHtml(res, admin.customersPage({ user, rows: q.customers(filters), stats: q.customerStats(), opts, filters }));
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 120;
+        let fetched = q.customers(filters, pageSize, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((fetched.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; fetched = q.customers(filters, pageSize, (page - 1) * pageSize); }
+        sendHtml(res, admin.customersPage({ user, rows: fetched, page, pageSize, stats: q.customerStats(), opts, filters }));
         return;
       }
       if (pathname === '/app/contracts') {
         const filters = { status: url.searchParams.get('status') || '' };
-        sendHtml(res, admin.contractsPage({ user, rows: q.contracts(filters), opts: { statuses: ['ساري', 'منتهي'] }, filters }));
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 100;
+        let fetched = q.contracts(filters, pageSize, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((fetched.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; fetched = q.contracts(filters, pageSize, (page - 1) * pageSize); }
+        sendHtml(res, admin.contractsPage({ user, rows: fetched, page, pageSize, opts: { statuses: ['ساري', 'منتهي'] }, filters }));
         return;
       }
       if (pathname === '/app/payments') {
         const filters = { status: url.searchParams.get('status') || '', kind: url.searchParams.get('kind') || '' };
         const opts = { statuses: ['مدفوع', 'مستحق', 'متأخر'], kinds: ['إيجار', 'تأمين', 'تمديد', 'غرامة تأخير', 'وقود'] };
-        sendHtml(res, admin.paymentsPage({ user, rows: q.payments(filters), stats: q.paymentStats(), opts, filters }));
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 100;
+        let fetched = q.payments(filters, pageSize, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((fetched.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; fetched = q.payments(filters, pageSize, (page - 1) * pageSize); }
+        sendHtml(res, admin.paymentsPage({ user, rows: fetched, page, pageSize, stats: q.paymentStats(), opts, filters }));
         return;
       }
       if (pathname === '/app/inspections') {
         const filters = { kind: url.searchParams.get('kind') || '' };
-        sendHtml(res, admin.inspectionsPage({ user, rows: q.inspections(filters), stats: q.inspectionStats(), opts: { kinds: ['تسليم', 'استلام'] }, filters }));
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 80;
+        let fetched = q.inspections(filters, pageSize, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((fetched.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; fetched = q.inspections(filters, pageSize, (page - 1) * pageSize); }
+        sendHtml(res, admin.inspectionsPage({ user, rows: fetched, page, pageSize, stats: q.inspectionStats(), opts: { kinds: ['تسليم', 'استلام'] }, filters }));
         return;
       }
       if (pathname === '/app/maintenance') {
         const filters = { status: url.searchParams.get('status') || '' };
-        sendHtml(res, admin.maintenancePage({ user, rows: q.maintenance(filters), stats: q.maintenanceStats(), opts: { statuses: ['جاري', 'مجدول', 'منجز'] }, filters }));
+        let page = Math.max(1, Number(url.searchParams.get('page') || 1));
+        const pageSize = 60;
+        let fetched = q.maintenance(filters, pageSize, (page - 1) * pageSize);
+        const lastPage = Math.max(1, Math.ceil((fetched.total || 0) / pageSize));
+        if (page > lastPage) { page = lastPage; fetched = q.maintenance(filters, pageSize, (page - 1) * pageSize); }
+        sendHtml(res, admin.maintenancePage({ user, rows: fetched, page, pageSize, stats: q.maintenanceStats(), opts: { statuses: ['جاري', 'مجدول', 'منجز'] }, filters }));
         return;
       }
       if (pathname === '/app/reports') {

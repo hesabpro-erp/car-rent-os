@@ -35,7 +35,7 @@ function withTotal(rows, from, where, params) {
   return rows;
 }
 
-export function fleet(filters = {}) {
+export function fleet(filters = {}, limit = 200, offset = 0) {
   const where = [];
   const params = [];
   if (filters.category) { where.push('category = ?'); params.push(filters.category); }
@@ -43,7 +43,7 @@ export function fleet(filters = {}) {
   if (filters.status) { where.push('status = ?'); params.push(filters.status); }
   const sql = `SELECT * FROM cars ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY status = 'متاحة' DESC, id`;
   const matched = matchRows(all(sql, ...params), filters.q, (v) => englishText(v));
-  const shown = matched.slice(0, 200);
+  const shown = matched.slice(offset, offset + limit);
   shown.total = matched.length;
   return shown;
 }
@@ -74,7 +74,7 @@ export function availability() {
   return { days, rows };
 }
 
-export function bookings(filters = {}) {
+export function bookings(filters = {}, limit = 120, offset = 0) {
   const where = [];
   const params = [];
   if (filters.status) { where.push('b.status = ?'); params.push(filters.status); }
@@ -88,7 +88,7 @@ export function bookings(filters = {}) {
     ...params
   );
   const matched = matchRows(rows, filters.q, (v) => englishText(v));
-  const shown = matched.slice(0, 120);
+  const shown = matched.slice(offset, offset + limit);
   shown.total = matched.length;
   return shown;
 }
@@ -108,7 +108,7 @@ export function upcomingReturns(limit = 6) {
      WHERE b.status='نشط' ORDER BY b.return_day ASC LIMIT ?`, limit);
 }
 
-export function customers(filters = {}) {
+export function customers(filters = {}, limit = 120, offset = 0) {
   const where = [];
   const params = [];
   if (filters.city) { where.push('city = ?'); params.push(filters.city); }
@@ -117,7 +117,7 @@ export function customers(filters = {}) {
             (SELECT coalesce(sum(total),0) FROM bookings b WHERE b.customer_id = cu.id AND b.status <> 'ملغي') AS spent
      FROM customers cu ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY spent DESC`, ...params);
   const matched = matchRows(rows, filters.q, (v) => englishText(v));
-  const shown = matched.slice(0, 120);
+  const shown = matched.slice(offset, offset + limit);
   shown.total = matched.length;
   return shown;
 }
@@ -131,19 +131,19 @@ export function customerStats() {
   };
 }
 
-export function contracts(filters = {}) {
+export function contracts(filters = {}, limit = 100, offset = 0) {
   const where = [];
   const params = [];
   if (filters.status) { where.push('ct.status = ?'); params.push(filters.status); }
   const rows = all(
     `SELECT ct.*, c.name AS customer_name, ca.brand, ca.model, ca.plate, ca.category
      FROM contracts ct JOIN customers c ON c.id = ct.customer_id JOIN cars ca ON ca.id = ct.car_id
-     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ct.start_day DESC LIMIT 100`, ...params);
+     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ct.start_day DESC LIMIT ? OFFSET ?`, ...params, limit, offset);
   rows.total = one(`SELECT count(*) AS n FROM contracts ct JOIN customers c ON c.id = ct.customer_id JOIN cars ca ON ca.id = ct.car_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
   return rows;
 }
 
-export function payments(filters = {}) {
+export function payments(filters = {}, limit = 100, offset = 0) {
   const where = [];
   const params = [];
   if (filters.status) { where.push('p.status = ?'); params.push(filters.status); }
@@ -151,7 +151,7 @@ export function payments(filters = {}) {
   const rows = all(
     `SELECT p.*, c.name AS customer_name, b.ref AS booking_ref
      FROM payments p JOIN customers c ON c.id = p.customer_id LEFT JOIN bookings b ON b.id = p.booking_id
-     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.day DESC, p.id DESC LIMIT 100`, ...params);
+     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.day DESC, p.id DESC LIMIT ? OFFSET ?`, ...params, limit, offset);
   rows.total = one(`SELECT count(*) AS n FROM payments p JOIN customers c ON c.id = p.customer_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
   return rows;
 }
@@ -164,14 +164,14 @@ export function paymentStats() {
   return { paid, due, overdue, avg };
 }
 
-export function inspections(filters = {}) {
+export function inspections(filters = {}, limit = 80, offset = 0) {
   const where = [];
   const params = [];
   if (filters.kind) { where.push('i.kind = ?'); params.push(filters.kind); }
   const rows = all(
     `SELECT i.*, ca.brand, ca.model, ca.plate, s.name AS staff_name, b.ref AS booking_ref
      FROM inspections i JOIN cars ca ON ca.id = i.car_id JOIN staff s ON s.id = i.staff_id LEFT JOIN bookings b ON b.id = i.booking_id
-     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY i.day DESC, i.id DESC LIMIT 80`, ...params);
+     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY i.day DESC, i.id DESC LIMIT ? OFFSET ?`, ...params, limit, offset);
   rows.total = one(`SELECT count(*) AS n FROM inspections i JOIN cars ca ON ca.id = i.car_id JOIN staff s ON s.id = i.staff_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
   return rows;
 }
@@ -185,13 +185,13 @@ export function inspectionStats() {
   };
 }
 
-export function maintenance(filters = {}) {
+export function maintenance(filters = {}, limit = 60, offset = 0) {
   const where = [];
   const params = [];
   if (filters.status) { where.push('m.status = ?'); params.push(filters.status); }
   const rows = all(
     `SELECT m.*, ca.brand, ca.model, ca.plate, ca.code FROM maintenance m JOIN cars ca ON ca.id = m.car_id
-     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY m.opened_at DESC LIMIT 60`, ...params);
+     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY m.opened_at DESC LIMIT ? OFFSET ?`, ...params, limit, offset);
   rows.total = one(`SELECT count(*) AS n FROM maintenance m JOIN cars ca ON ca.id = m.car_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`, ...params).n;
   return rows;
 }
