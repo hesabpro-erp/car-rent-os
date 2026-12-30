@@ -456,7 +456,7 @@ export function adminPage({ user, accounts, settings, flash, error }) {
       </form>
     </div>
     <div class="card">
-      <div class="card-head"><h3>إضافة مستخدم</h3><span class="chip">${num(accounts.length)} حساب</span></div>
+      <div class="card-head"><h3>إضافة مستخدم</h3><span class="chip">${esc(totalTitle({ length: accounts.length }, { one: 'حساب', two: 'حسابان', few: 'حسابات', many: 'حساب', enOne: 'account', enMany: 'accounts' }))}</span></div>
       <form class="form-stack" method="post" action="/app/admin/users">
         <label class="field"><span>الاسم</span><input name="name" required maxlength="60" /></label>
         <label class="field"><span>البريد الإلكتروني</span><input name="email" type="email" dir="ltr" required /></label>
